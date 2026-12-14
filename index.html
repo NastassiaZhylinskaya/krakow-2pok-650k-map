@@ -856,6 +856,7 @@ function render(){
     if(!offs.length) return;
     visible.push({d,offs});
   });
+  Object.keys(markers).forEach(k=>{ markers[k].hasOffers=null; });
   visible.forEach(({d,offs})=>{
     if(!map) return;
     let m=markers[d.key];
@@ -865,11 +866,12 @@ function render(){
       m.on('click',()=>select(d.key,true));
       markers[d.key]=m;
     }
-    m.off=offs;
+    m.hasOffers=offs;
     m.setOpacity(1);
+    const el=m.getElement(); if(el) el.style.pointerEvents='';
     m.bindPopup(popup(d,offs),{maxWidth:320});
   });
-  DATA.forEach(d=>{ const m=markers[d.key]; if(!m) return; if(!m.off){ m.setOpacity(0); m.off=null; } });
+  DATA.forEach(d=>{ const m=markers[d.key]; if(!m) return; if(!m.hasOffers){ m.setOpacity(0); m.hasOffers=null; const el=m.getElement(); if(el) el.style.pointerEvents='none'; } });
   const list=$('list'); list.innerHTML='';
   visible.forEach(({d,offs})=>{
     const minP=Math.min(...offs.map(o=>o.price));
@@ -900,9 +902,9 @@ function popup(d,offs){
 }
 function select(key,fromMap){
   active=key;
-  document.querySelectorAll('.item').forEach(el=>el.classList.toggle('active',el.dataset.key===key));
+  document.querySelectorAll('.item').forEach(el=>el.classList.toggle('active',String(el.dataset.key)===String(key)));
   const d=DATA.find(x=>x.key===key); const m=markers[key];
-  if(map&&m&&m.off){ if(!fromMap){ map.setView([d.lat,d.lon],Math.max(map.getZoom(),14)); m.openPopup(); } else { map.panTo([d.lat,d.lon]); } }
+  if(map&&m&&m.hasOffers){ if(!fromMap){ map.setView([d.lat,d.lon],Math.max(map.getZoom(),14)); m.openPopup(); } }
   const el=document.querySelector('.item[data-key="'+key+'"]');
   if(el) el.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
