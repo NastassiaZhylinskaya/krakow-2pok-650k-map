@@ -1,2 +1,4 @@
 node_modules/
 .DS_Store
+.render_token.json
+.render_grant.json
